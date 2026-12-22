@@ -1,5 +1,6 @@
 package com.example.inventory.controller;
 
+import com.example.inventory.dto.PageResponse;
 import com.example.inventory.dto.ProductRequest;
 import com.example.inventory.dto.ProductResponse;
 import com.example.inventory.service.ProductService;
@@ -13,9 +14,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -34,8 +35,14 @@ public class ProductController {
     }
 
     @GetMapping
-    public List<ProductResponse> findAll() {
-        return productService.findAll();
+    public PageResponse<ProductResponse> findAll(
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) Boolean lowStock,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size,
+            @RequestParam(required = false) String sort) {
+        return productService.search(q, category, lowStock, page, size, sort);
     }
 
     @GetMapping("/{id}")
