@@ -47,7 +47,8 @@ class ProductControllerIntegrationTest {
                         .content(productBody("SKU-1001", "Cordless Drill", 25)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.sku").value("SKU-1001"))
-                .andExpect(jsonPath("$.quantityInStock").value(25))
+                // quantityInStock is derived from warehouse stock levels and ignored on create.
+                .andExpect(jsonPath("$.quantityInStock").value(0))
                 .andReturn();
 
         JsonNode created = objectMapper.readTree(createResult.getResponse().getContentAsString());
@@ -62,7 +63,8 @@ class ProductControllerIntegrationTest {
                         .content(productBody("SKU-1001", "Cordless Drill 18V", 30)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Cordless Drill 18V"))
-                .andExpect(jsonPath("$.quantityInStock").value(30));
+                // Legacy PUT cannot change stock directly.
+                .andExpect(jsonPath("$.quantityInStock").value(0));
 
         mockMvc.perform(delete("/api/products/{id}", id))
                 .andExpect(status().isNoContent());

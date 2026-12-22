@@ -17,13 +17,16 @@ public record ProductResponse(
         Instant createdAt,
         Instant updatedAt
 ) {
-    public static ProductResponse from(Product product) {
+    /**
+     * @param quantityInStock derived total of on-hand stock across all warehouses
+     */
+    public static ProductResponse from(Product product, int quantityInStock) {
         return new ProductResponse(
                 product.getId(),
                 product.getSku(),
                 product.getName(),
                 product.getCategory(),
-                product.getQuantityInStock(),
+                quantityInStock,
                 product.getUnitPrice(),
                 product.getReorderLevel(),
                 product.getCreatedAt(),

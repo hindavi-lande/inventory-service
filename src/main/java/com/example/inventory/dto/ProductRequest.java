@@ -20,7 +20,8 @@ public record ProductRequest(
         @Size(max = 100)
         String category,
 
-        @NotNull @Min(0)
+        // Deprecated and ignored: stock is managed per warehouse via the stock endpoints.
+        @Min(0)
         Integer quantityInStock,
 
         @NotNull @DecimalMin(value = "0.0", inclusive = true)

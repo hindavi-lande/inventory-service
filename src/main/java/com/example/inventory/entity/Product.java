@@ -30,9 +30,6 @@ public class Product {
     @Column(length = 100)
     private String category;
 
-    @Column(nullable = false)
-    private int quantityInStock;
-
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal unitPrice;
 
@@ -48,12 +45,11 @@ public class Product {
     protected Product() {
     }
 
-    public Product(String sku, String name, String category, int quantityInStock,
+    public Product(String sku, String name, String category,
                    BigDecimal unitPrice, int reorderLevel) {
         this.sku = sku;
         this.name = name;
         this.category = category;
-        this.quantityInStock = quantityInStock;
         this.unitPrice = unitPrice;
         this.reorderLevel = reorderLevel;
     }
@@ -96,14 +92,6 @@ public class Product {
 
     public void setCategory(String category) {
         this.category = category;
-    }
-
-    public int getQuantityInStock() {
-        return quantityInStock;
-    }
-
-    public void setQuantityInStock(int quantityInStock) {
-        this.quantityInStock = quantityInStock;
     }
 
     public BigDecimal getUnitPrice() {
