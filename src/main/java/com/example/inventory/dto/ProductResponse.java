@@ -15,7 +15,8 @@ public record ProductResponse(
         BigDecimal unitPrice,
         int reorderLevel,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        Long version
 ) {
     public static ProductResponse from(Product product) {
         return new ProductResponse(
@@ -27,7 +28,8 @@ public record ProductResponse(
                 product.getUnitPrice(),
                 product.getReorderLevel(),
                 product.getCreatedAt(),
-                product.getUpdatedAt()
+                product.getUpdatedAt(),
+                product.getVersion()
         );
     }
 }

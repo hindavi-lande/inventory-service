@@ -3,9 +3,13 @@ package com.example.inventory.service;
 import com.example.inventory.dto.ProductRequest;
 import com.example.inventory.dto.ProductResponse;
 import com.example.inventory.entity.Product;
+import com.example.inventory.entity.StockAdjustment;
+import com.example.inventory.entity.StockAdjustmentType;
 import com.example.inventory.exception.DuplicateSkuException;
 import com.example.inventory.exception.ResourceNotFoundException;
 import com.example.inventory.repository.ProductRepository;
+import com.example.inventory.repository.StockAdjustmentRepository;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,10 +19,15 @@ import java.util.UUID;
 @Service
 public class ProductService {
 
-    private final ProductRepository productRepository;
+    private static final String SYSTEM_ACTOR = "system";
 
-    public ProductService(ProductRepository productRepository) {
+    private final ProductRepository productRepository;
+    private final StockAdjustmentRepository stockAdjustmentRepository;
+
+    public ProductService(ProductRepository productRepository,
+                          StockAdjustmentRepository stockAdjustmentRepository) {
         this.productRepository = productRepository;
+        this.stockAdjustmentRepository = stockAdjustmentRepository;
     }
 
     @Transactional
@@ -34,7 +43,7 @@ public class ProductService {
                 request.unitPrice(),
                 request.reorderLevel()
         );
-        return ProductResponse.from(productRepository.save(product));
+        return ProductResponse.from(productRepository.saveAndFlush(product));
     }
 
     @Transactional(readOnly = true)
@@ -52,16 +61,35 @@ public class ProductService {
     @Transactional
     public ProductResponse update(UUID id, ProductRequest request) {
         Product product = getProduct(id);
+        if (request.version() != null && !request.version().equals(product.getVersion())) {
+            throw new ObjectOptimisticLockingFailureException(Product.class, id);
+        }
         if (productRepository.existsBySkuAndIdNot(request.sku(), id)) {
             throw new DuplicateSkuException(request.sku());
         }
+        int previousQuantity = product.getQuantityInStock();
         product.setSku(request.sku());
         product.setName(request.name());
         product.setCategory(request.category());
         product.setQuantityInStock(request.quantityInStock());
         product.setUnitPrice(request.unitPrice());
         product.setReorderLevel(request.reorderLevel());
-        return ProductResponse.from(productRepository.saveAndFlush(product));
+        Product saved = productRepository.saveAndFlush(product);
+
+        int quantityDelta = request.quantityInStock() - previousQuantity;
+        if (quantityDelta != 0) {
+            StockAdjustment adjustment = new StockAdjustment(
+                    id,
+                    StockAdjustmentType.CORRECTION,
+                    quantityDelta,
+                    request.quantityInStock(),
+                    "Stock quantity updated via PUT /api/products/" + id
+                            + " from " + previousQuantity + " to " + request.quantityInStock(),
+                    SYSTEM_ACTOR
+            );
+            stockAdjustmentRepository.saveAndFlush(adjustment);
+        }
+        return ProductResponse.from(saved);
     }
 
     @Transactional

@@ -27,6 +27,8 @@ public record ProductRequest(
         BigDecimal unitPrice,
 
         @NotNull @Min(0)
-        Integer reorderLevel
+        Integer reorderLevel,
+
+        Long version
 ) {
 }
