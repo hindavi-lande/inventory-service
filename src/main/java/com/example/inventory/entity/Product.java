@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -44,6 +45,12 @@ public class Product {
 
     @Column(nullable = false)
     private Instant updatedAt;
+
+    // Optimistic locking version. A concurrent stock write on a stale Product
+    // raises ObjectOptimisticLockingFailureException, mapped to HTTP 409.
+    @Version
+    @Column(nullable = false)
+    private long version;
 
     protected Product() {
     }
@@ -128,5 +135,9 @@ public class Product {
 
     public Instant getUpdatedAt() {
         return updatedAt;
+    }
+
+    public long getVersion() {
+        return version;
     }
 }

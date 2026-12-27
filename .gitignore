@@ -5,3 +5,8 @@ data/
 *.iml
 .vscode/
 .DS_Store
+.project
+.settings/
+.classpath
+bin/
+build/
