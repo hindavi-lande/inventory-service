@@ -2,10 +2,13 @@ package com.example.inventory.service;
 
 import com.example.inventory.dto.ProductRequest;
 import com.example.inventory.dto.ProductResponse;
+import com.example.inventory.entity.AdjustmentType;
 import com.example.inventory.entity.Product;
+import com.example.inventory.entity.StockAdjustment;
 import com.example.inventory.exception.DuplicateSkuException;
 import com.example.inventory.exception.ResourceNotFoundException;
 import com.example.inventory.repository.ProductRepository;
+import com.example.inventory.repository.StockAdjustmentRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,9 +19,12 @@ import java.util.UUID;
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private final StockAdjustmentRepository stockAdjustmentRepository;
 
-    public ProductService(ProductRepository productRepository) {
+    public ProductService(ProductRepository productRepository,
+                          StockAdjustmentRepository stockAdjustmentRepository) {
         this.productRepository = productRepository;
+        this.stockAdjustmentRepository = stockAdjustmentRepository;
     }
 
     @Transactional
@@ -55,18 +61,35 @@ public class ProductService {
         if (productRepository.existsBySkuAndIdNot(request.sku(), id)) {
             throw new DuplicateSkuException(request.sku());
         }
+        int previousQuantity = product.getQuantityInStock();
         product.setSku(request.sku());
         product.setName(request.name());
         product.setCategory(request.category());
         product.setQuantityInStock(request.quantityInStock());
         product.setUnitPrice(request.unitPrice());
         product.setReorderLevel(request.reorderLevel());
+
+        int newQuantity = request.quantityInStock();
+        if (newQuantity != previousQuantity) {
+            StockAdjustment adjustment = new StockAdjustment(
+                    product,
+                    AdjustmentType.CORRECTION,
+                    newQuantity - previousQuantity,
+                    newQuantity,
+                    "System: quantity updated via PUT /api/products/" + id,
+                    "system"
+            );
+            productRepository.saveAndFlush(product);
+            stockAdjustmentRepository.saveAndFlush(adjustment);
+            return ProductResponse.from(product);
+        }
         return ProductResponse.from(productRepository.saveAndFlush(product));
     }
 
     @Transactional
     public void delete(UUID id) {
         Product product = getProduct(id);
+        stockAdjustmentRepository.deleteByProductId(id);
         productRepository.delete(product);
     }
 
