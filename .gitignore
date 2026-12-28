@@ -1,7 +1,27 @@
+# Maven build output
 target/
+bin/
+*.class
 data/
+
+# Logs
 *.log
+
+# IntelliJ IDEA
 .idea/
 *.iml
+
+# Eclipse / Spring Tool Suite
+.project
+.classpath
+.settings/
+.factorypath
+.apt_generated/
+.springBeans
+.sts4-cache/
+
+# VS Code
 .vscode/
+
+# OS files
 .DS_Store

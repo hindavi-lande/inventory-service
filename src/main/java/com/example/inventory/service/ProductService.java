@@ -1,10 +1,13 @@
 package com.example.inventory.service;
 
+import com.example.inventory.dto.LowStockProductResponse;
+import com.example.inventory.dto.PageResponse;
 import com.example.inventory.dto.ProductRequest;
 import com.example.inventory.dto.ProductResponse;
 import com.example.inventory.entity.Product;
 import com.example.inventory.exception.DuplicateSkuException;
 import com.example.inventory.exception.ResourceNotFoundException;
+import com.example.inventory.repository.ProductQueryRepository;
 import com.example.inventory.repository.ProductRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,9 +19,12 @@ import java.util.UUID;
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private final ProductQueryRepository productQueryRepository;
 
-    public ProductService(ProductRepository productRepository) {
+    public ProductService(ProductRepository productRepository,
+                          ProductQueryRepository productQueryRepository) {
         this.productRepository = productRepository;
+        this.productQueryRepository = productQueryRepository;
     }
 
     @Transactional
@@ -42,6 +48,18 @@ public class ProductService {
         return productRepository.findAll().stream()
                 .map(ProductResponse::from)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<ProductResponse> search(ProductQuery query) {
+        return PageResponse.from(productQueryRepository.findAll(query), ProductResponse::from);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<LowStockProductResponse> findLowStock(ProductQuery query) {
+        ProductQuery lowStockQuery = query.withLowStock(true);
+        return PageResponse.from(productQueryRepository.findAll(lowStockQuery),
+                LowStockProductResponse::from);
     }
 
     @Transactional(readOnly = true)
