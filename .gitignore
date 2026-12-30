@@ -1,7 +1,44 @@
+# Build output
 target/
+build/
+out/
+
+# Runtime data and local databases
 data/
+*.mv.db
+*.trace.db
+*.h2.db
+
+# Logs
+logs/
 *.log
+
+# IDE and editor metadata
 .idea/
 *.iml
+*.ipr
+*.iws
 .vscode/
+.classpath
+.project
+.settings/
 .DS_Store
+Thumbs.db
+
+# Environment and secret files
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+*.p12
+*.jks
+
+# Local-only application profiles
+application-local.yml
+application-local.yaml
+application-local.properties
+application-*.local.yml
+application-*.local.yaml
+application-*.local.properties

@@ -1,0 +1,9 @@
+payment:
+  provider: ${PAYMENT_PROVIDER:stripe}
+  supported-currencies: ${PAYMENT_SUPPORTED_CURRENCIES:USD,EUR,GBP,INR,CAD,AUD}
+  stripe:
+    api-key: ${STRIPE_API_KEY:sk_test_placeholder}
+    webhook-secret: ${STRIPE_WEBHOOK_SECRET:whsec_placeholder}
+  mock:
+    webhook-secret: ${PAYMENT_MOCK_WEBHOOK_SECRET:whsec_mock_placeholder}
+    initial-status: ${PAYMENT_MOCK_INITIAL_STATUS:CAPTURED}

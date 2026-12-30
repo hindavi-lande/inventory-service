@@ -1,0 +1,15 @@
+payment:
+  provider: mock
+  supported-currencies:
+    - USD
+    - EUR
+    - GBP
+    - INR
+    - CAD
+    - AUD
+  stripe:
+    api-key: sk_test_not_a_real_key
+    webhook-secret: whsec_test_not_a_real_secret
+  mock:
+    webhook-secret: whsec_test_mock_secret
+    initial-status: CAPTURED
